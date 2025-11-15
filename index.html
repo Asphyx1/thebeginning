@@ -8,18 +8,26 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400&display=swap');
 
+    :root{
+      --fg: #e9eef6; /* light readable font */
+      --muted: rgba(233,238,246,0.08);
+    }
+
+    *{box-sizing: border-box}
     body {
       margin: 0;
       height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: linear-gradient(135deg, #2b2e38, #1b1c22, #3a4450);
+      background: linear-gradient(135deg,#0f1721 0%, #1b2430 50%, #2b3440 100%);
       background-size: 400% 400%;
-      animation: gradientMove 20s ease infinite;
+      animation: gradientMove 22s ease infinite;
       overflow: hidden;
       font-family: 'Cinzel', serif;
-      color: #f2f2f2;
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     @keyframes gradientMove {
@@ -28,126 +36,137 @@
       100% { background-position: 0% 50%; }
     }
 
+    /* subtle vignette */
+    .vignette{
+      position:absolute; inset:0; pointer-events:none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
+      z-index:0;
+    }
+
     /* memory dust */
-    .dust {
-      position: absolute;
-      width: 3px;
-      height: 3px;
-      background: rgba(255,255,255,0.5);
-      top: -10px;
-      left: calc(50% - 2px);
-      border-radius: 50%;
-      animation: fall linear infinite;
-      opacity: 0.8;
-      pointer-events: none;
+    .dust { position:absolute; width:4px; height:4px; background:var(--muted); border-radius:50%; pointer-events:none; opacity:0.9; }
+
+    /* subtle glass crack made with CSS lines */
+    .crack{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+    .crack::before{
+      content:''; position:absolute; left:50%; top:10%; width:2px; height:80%; background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); transform:rotate(8deg); opacity:0.9;
+    }
+    .crack::after{
+      content:''; position:absolute; left:48%; top:30%; width:1px; height:50%; background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent); transform:rotate(-12deg); opacity:0.7;
     }
 
-    @keyframes fall {
-      0% { transform: translateY(0) translateX(0); opacity: 0.8; }
-      100% { transform: translateY(120vh) translateX(20px); opacity: 0; }
-    }
-
-    /* cracked glass overlay */
-    .crack {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.1;
-      background: repeating-linear-gradient(
-        60deg,
-        transparent 0px,
-        transparent 180px,
-        rgba(255,255,255,0.07) 181px,
-        transparent 182px
-      );
+    /* center text area */
+    .stage{
+      position:relative; z-index:3; width:100%; max-width:900px; padding:40px 20px; display:flex; align-items:center; justify-content:center;
     }
 
     .text {
-      position: absolute;
-      font-size: 1.8rem;
-      opacity: 0;
-      transition: opacity 2s ease;
-      text-align: center;
-      width: 100%;
-      padding: 0 20px;
-      line-height: 1.6;
-      cursor: default;
+      position:relative;
+      font-size:clamp(1.2rem, 2.8vw, 2rem);
+      opacity:0;
+      transform: translateY(6px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+      text-align:center;
+      width:100%;
+      padding:0 24px;
+      line-height:1.5;
+      cursor:pointer;
+      color:var(--fg);
+      user-select:none;
+      -webkit-user-select:none;
     }
 
-    .visible {
-      opacity: 1;
-    }
+    .text.visible{ opacity:1; transform: translateY(0); }
+
+    /* ensure texts are on top layer for clicks */
+    #t1,#t2,#t3,#t4{ z-index:5; }
+
+    /* hint style for clickable t4 */
+    .hint{ display:inline-block; margin-top:14px; font-size:0.85rem; color:rgba(233,238,246,0.7); }
+
+    /* small responsive tweak */
+    @media (max-width:420px){ .text{ font-size:1.1rem } }
   </style>
 </head>
 <body>
-
+  <div class="vignette"></div>
   <div class="crack"></div>
 
-  <!-- falling dust particles -->
+  <div class="stage">
+    <div id="t1" class="text" role="button" tabindex="0">do you want to go deeper?</div>
+    <div id="t2" class="text">we've been together for 3 years and 28 day(s)</div>
+    <div id="t3" class="text">it's the same as 1,617,120 minutes and 97,027,200 seconds</div>
+    <div id="t4" class="text" role="button" tabindex="0">want to know about us? <span class="hint">press this</span></div>
+  </div>
+
   <script>
-    for (let i = 0; i < 80; i++) {
-      let d = document.createElement('div');
-      d.className = 'dust';
-      d.style.left = Math.random() * 100 + 'vw';
-      d.style.animationDuration = 6 + Math.random() * 8 + 's';
-      d.style.opacity = 0.3 + Math.random() * 0.5;
+    // elements
+    const t1 = document.getElementById('t1');
+    const t2 = document.getElementById('t2');
+    const t3 = document.getElementById('t3');
+    const t4 = document.getElementById('t4');
+
+    // create non-interactive dust
+    for(let i=0;i<80;i++){
+      const d = document.createElement('div'); d.className='dust';
+      d.style.left = (Math.random()*100)+'vw';
+      d.style.top = (Math.random()*100)+'vh';
+      d.style.width = (2+Math.random()*4)+'px';
+      d.style.height = d.style.width;
+      d.style.opacity = 0.08 + Math.random()*0.25;
+      d.style.transform = 'translateY(0)';
+      d.style.transition = 'transform 12s linear, opacity 6s ease-in';
       document.body.appendChild(d);
+      // gentle downward float
+      setTimeout(()=>{ d.style.transform = 'translateY(40vh) translateX('+((Math.random()-0.5)*6)+'px)'; d.style.opacity = 0; }, 300 + Math.random()*2000);
     }
-  </script>
 
-  <div id="t1" class="text">do you want to go deeper?</div>
-  <div id="t2" class="text">we've been together for 3 years and 28 day(s)</div>
-  <div id="t3" class="text">it's the same as 1,617,120 minutes and 97,027,200 seconds</div>
-  <div id="t4" class="text" style="cursor:pointer">want to know about us? press this</div>
+    // show t1 after 5s
+    setTimeout(()=>{ show(t1); },5000);
 
-  <script>
-    const t1 = document.getElementById("t1");
-    const t2 = document.getElementById("t2");
-    const t3 = document.getElementById("t3");
-    const t4 = document.getElementById("t4");
+    // helper show/hide ensuring no double overlap
+    function show(el){
+      // hide any visible texts first
+      [t1,t2,t3,t4].forEach(x=>{ if(x!==el) { x.classList.remove('visible'); } });
+      el.classList.add('visible');
+    }
 
-    // show first text after 5 sec
-    setTimeout(() => {
-      t1.classList.add("visible");
-    }, 5000);
+    function hide(el){ el.classList.remove('visible'); }
 
-    // when clicked
-    t1.addEventListener("click", () => {
-      // fade out t1
-      t1.classList.remove("visible");
+    // when user clicks or presses enter/space on t1, play sequence (no redirect here)
+    function startSequence(){
+      // ensure only runs once per user click
+      if(startSequence.started) return; startSequence.started = true;
 
-      // show t2
-      setTimeout(() => {
-        t2.classList.add("visible");
-      }, 2000);
+      hide(t1);
+      setTimeout(()=>{ show(t2); }, 800);
 
-      // hide t2 automatically
-      setTimeout(() => {
-        t2.classList.remove("visible");
-      }, 12000);
+      // t2 visible for ~10s (we'll hide after 10s)
+      setTimeout(()=>{ hide(t2); }, 10800);
 
-      // show t3
-      setTimeout(() => {
-        t3.classList.add("visible");
-      }, 14000);
+      // show t3 after t2 starts hiding
+      setTimeout(()=>{ show(t3); }, 11000);
 
-      // hide t3
-      setTimeout(() => {
-        t3.classList.remove("visible");
-      }, 30000);
+      // t3 visible for ~16s
+      setTimeout(()=>{ hide(t3); }, 27000);
 
-      // show t4
-      setTimeout(() => {
-        t4.classList.add("visible");
-      }, 32000);
-    });
+      // finally show t4
+      setTimeout(()=>{ show(t4); }, 27200);
+    }
 
-    t4.addEventListener("click", () => {
-      window.location.href = "https://github.com/Asphyx1/firstlove";
-    });
+    // bind click + keyboard accessibility for t1
+    t1.addEventListener('click', startSequence);
+    t1.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') startSequence(); });
+
+    // t4 opens next repo in a new tab
+    function openNext(){
+      window.open('https://github.com/Asphyx1/firstlove','_blank');
+    }
+    t4.addEventListener('click', openNext);
+    t4.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') openNext(); });
+
+    // ensure texts start hidden except where timed
+    [t2,t3,t4].forEach(x=>x.classList.remove('visible'));
   </script>
 </body>
 </html>
