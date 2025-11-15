@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Fragment</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400&display=swap');
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2b2e38, #1b1c22, #3a4450);
+      background-size: 400% 400%;
+      animation: gradientMove 20s ease infinite;
+      overflow: hidden;
+      font-family: 'Cinzel', serif;
+      color: #f2f2f2;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* memory dust */
+    .dust {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(255,255,255,0.5);
+      top: -10px;
+      left: calc(50% - 2px);
+      border-radius: 50%;
+      animation: fall linear infinite;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+      100% { transform: translateY(120vh) translateX(20px); opacity: 0; }
+    }
+
+    /* cracked glass overlay */
+    .crack {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.1;
+      background: repeating-linear-gradient(
+        60deg,
+        transparent 0px,
+        transparent 180px,
+        rgba(255,255,255,0.07) 181px,
+        transparent 182px
+      );
+    }
+
+    .text {
+      position: absolute;
+      font-size: 1.8rem;
+      opacity: 0;
+      transition: opacity 2s ease;
+      text-align: center;
+      width: 100%;
+      padding: 0 20px;
+      line-height: 1.6;
+      cursor: default;
+    }
+
+    .visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="crack"></div>
+
+  <!-- falling dust particles -->
+  <script>
+    for (let i = 0; i < 80; i++) {
+      let d = document.createElement('div');
+      d.className = 'dust';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.animationDuration = 6 + Math.random() * 8 + 's';
+      d.style.opacity = 0.3 + Math.random() * 0.5;
+      document.body.appendChild(d);
+    }
+  </script>
+
+  <div id="t1" class="text">do you want to go deeper?</div>
+  <div id="t2" class="text">we've been together for 3 years and 28 day(s)</div>
+  <div id="t3" class="text">it's the same as 1,617,120 minutes and 97,027,200 seconds</div>
+  <div id="t4" class="text" style="cursor:pointer">want to know about us? press this</div>
+
+  <script>
+    const t1 = document.getElementById("t1");
+    const t2 = document.getElementById("t2");
+    const t3 = document.getElementById("t3");
+    const t4 = document.getElementById("t4");
+
+    // show first text after 5 sec
+    setTimeout(() => {
+      t1.classList.add("visible");
+    }, 5000);
+
+    // when clicked
+    t1.addEventListener("click", () => {
+      // fade out t1
+      t1.classList.remove("visible");
+
+      // show t2
+      setTimeout(() => {
+        t2.classList.add("visible");
+      }, 2000);
+
+      // hide t2 automatically
+      setTimeout(() => {
+        t2.classList.remove("visible");
+      }, 12000);
+
+      // show t3
+      setTimeout(() => {
+        t3.classList.add("visible");
+      }, 14000);
+
+      // hide t3
+      setTimeout(() => {
+        t3.classList.remove("visible");
+      }, 30000);
+
+      // show t4
+      setTimeout(() => {
+        t4.classList.add("visible");
+      }, 32000);
+    });
+
+    t4.addEventListener("click", () => {
+      window.location.href = "https://github.com/Asphyx1/firstlove";
+    });
+  </script>
+</body>
+</html>
